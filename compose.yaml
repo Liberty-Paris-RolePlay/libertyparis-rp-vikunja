@@ -1,0 +1,37 @@
+services:
+  vikunja:
+    image: vikunja/vikunja:2.9.1
+    restart: unless-stopped
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: ${VIKUNJA_SERVICE_PUBLICURL:?}
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SERVICE_SECRET:?}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+      VIKUNJA_SERVICE_TIMEZONE: Europe/Paris
+      VIKUNJA_DATABASE_TYPE: sqlite
+      VIKUNJA_DATABASE_PATH: /db/vikunja.db
+    expose:
+      - "3456"
+    volumes:
+      - attachments:/app/vikunja/files
+      - database:/db
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  init:
+    image: busybox:1.38.0
+    restart: "no"
+    command: ["chown", "1000:1000", "/db", "/files"]
+    volumes:
+      - attachments:/files
+      - database:/db
+
+volumes:
+  attachments:
+  database:

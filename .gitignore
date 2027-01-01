@@ -55,3 +55,8 @@ PLAN.md
 plans/
 /.crush/
 /.playwright-mcp
+
+# Liberty Paris RP deployment
+/.env
+/.env.*
+!/.env.example
